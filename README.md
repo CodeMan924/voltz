@@ -80,7 +80,7 @@ voltz shell        # or: voltz-shell
 ```
 
 ```text
-Voltz Shell 1.2.0 - a small language with a spark
+Voltz Shell 1.2.1 - a small language with a spark
 Type help for commands, exit to leave. External commands run in your OS shell.
 
 voltz ~/code> ls
@@ -94,11 +94,10 @@ On branch main
 voltz ~/code/examples> exit
 ```
 
-Built in: `cd`, `pwd`, `ls`/`dir`, `cat`/`type`, `echo`, `env`/`export`,
-`which`/`where`, `history`, `clear`/`cls`, `run <file>`, `repl`, `ide`,
-`voltz <args>` and `exit`. Everything else is passed to the platform shell
-(`cmd.exe` on Windows, `/bin/sh` on macOS and Linux), so `git`, `npm`, `pip`
-and friends keep working.
+Built in: `cd`, `pwd`, `ls`, `cat`, `echo`, `env`, `which`, `history`,
+`clear`, `run <file>`, `repl`, `ide`, `voltz <args>` and `exit`. Everything
+else is passed to the platform shell (`cmd.exe` on Windows, `/bin/sh` on
+macOS and Linux), so `git`, `npm`, `pip` and friends keep working.
 
 The prompt shows `~` for your home directory. Arrow-key history works wherever
 Python's `readline` is available, and `history` works everywhere. On Windows
@@ -130,7 +129,7 @@ No administrator rights are needed. To remove it again, run `uninstall.cmd`.
 ### Install from the Python package
 
 ```powershell
-pip install voltz_lang-1.2.0-py3-none-any.whl
+pip install voltz_lang-1.2.1-py3-none-any.whl
 voltz --version
 ```
 
@@ -558,7 +557,7 @@ Set `NO_COLOR=1` to disable ANSI colours.
 ```
 $ python -m voltz
 
-Voltz 1.2.0 - a small language with a spark
+Voltz 1.2.1 - a small language with a spark
 Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 
 >>> let xs = [1, 2, 3];
@@ -911,4 +910,4 @@ provides syntax highlighting, bracket matching and comment toggling for
 
 ---
 
-Voltz 1.2.0 — built from scratch, one token at a time.
+Voltz 1.2.1 — built from scratch, one token at a time.

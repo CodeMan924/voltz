@@ -31,13 +31,13 @@ Voltz shell commands
   help                 show this help (also: ?)
   cd [dir]             change directory (no arg: home, -: previous)
   pwd                  print the working directory
-  ls [dir]             list a directory (also: dir)
-  cat <file...>        print files (also: type)
+  ls [dir]             list a directory
+  cat <file...>        print files
   echo <text>          print text
-  env [name[=value]]   show or set environment variables (also: export)
-  which <command>      locate a command on PATH (also: where)
+  env [name[=value]]   show or set environment variables
+  which <command>      locate a command on PATH
   history [n|clear]    browse this session
-  clear                clear the screen (also: cls)
+  clear                clear the screen
   run <file> [args]    run a Voltz program
   repl                 open the Voltz REPL
   ide [file]           open the Voltz desktop IDE
@@ -226,7 +226,7 @@ class Shell:
             )
             return None
 
-        if lowered in ("clear", "cls"):
+        if lowered == "clear":
             self.out.write("\033[2J\033[H")
             return None
 
@@ -237,20 +237,20 @@ class Shell:
             self.out.write(os.getcwd() + "\n")
             self.last_status = 0
             return None
-        if lowered in ("ls", "dir"):
+        if lowered == "ls":
             self._ls(arguments)
             return None
-        if lowered in ("cat", "type"):
+        if lowered == "cat":
             self._cat(arguments)
             return None
         if lowered == "echo":
             self.out.write(" ".join(arguments) + "\n")
             self.last_status = 0
             return None
-        if lowered in ("env", "export"):
+        if lowered == "env":
             self._env(arguments)
             return None
-        if lowered in ("which", "where"):
+        if lowered == "which":
             self._which(arguments)
             return None
         if lowered == "history":
