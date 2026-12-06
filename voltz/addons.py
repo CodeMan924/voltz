@@ -35,7 +35,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, replace
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from .runtime import resource_path
 
@@ -143,7 +143,18 @@ def _command(data: object, index: int) -> AddonCommand:
         raise AddonError(f'{where} cannot have both "code" and "file"')
     if file:
         location = Path(file)
-        if location.is_absolute() or ".." in location.parts:
+        # Check both host and Windows semantics so a pack file validates the
+        # same way everywhere (for example ``C:\\secret.voltz`` is absolute on
+        # Windows but looks relative to POSIX ``Path``).
+        windows = PureWindowsPath(file)
+        if (
+            location.is_absolute()
+            or windows.is_absolute()
+            or location.anchor
+            or windows.anchor
+            or ".." in location.parts
+            or ".." in windows.parts
+        ):
             raise AddonError(
                 f'{where} "file" must be a relative path inside the addon'
             )
