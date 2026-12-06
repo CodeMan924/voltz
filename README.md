@@ -1,6 +1,19 @@
-# Voltz
+<p align="center">
+  <img src="assets/logo.svg" alt="Voltz logo" width="132" height="132">
+</p>
 
-**A small programming language with a spark.**  
+<h1 align="center">Voltz</h1>
+
+<p align="center"><strong>A small programming language with a spark.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/CodeMan924/voltz/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/CodeMan924/voltz/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/CodeMan924/voltz/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CodeMan924/voltz?color=00e5ff&label=release"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-7aa2f7">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-9ece6a">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-b388ff"></a>
+</p>
+
 Voltz is dynamically typed, expression-friendly, and implemented completely from
 scratch in Python: a hand-written lexer, a recursive-descent parser, and a
 tree-walking interpreter. It has **no third-party dependencies**.
@@ -29,7 +42,7 @@ hello, Alan!
 Requirements: **Python 3.10+**.
 
 ```powershell
-cd voltz-lang
+cd voltz
 
 # Run a program
 python -m voltz examples/hello.voltz
@@ -481,16 +494,16 @@ stack, and the REPL keeps functions alive across entries.
 ## Command line
 
 ```
-voltz                      start the REPL
-voltz run <file.voltz>      run a program
-voltz <file.voltz>          same as run
-voltz repl                 start the REPL
-voltz ide [file.voltz]      open the Voltz desktop IDE
-voltz --tokens <file>      print the token stream
-voltz --ast <file>         print the parsed syntax tree
-voltz --no-color           disable ANSI colours
-voltz --version            print the version
-voltz --help               show help
+  voltz                       start the REPL
+  voltz run <file.voltz>      run a program
+  voltz <file.voltz>          same as run
+  voltz repl                  start the REPL
+  voltz ide [file.voltz]      open the Voltz desktop IDE
+  voltz --tokens <file>       print the token stream
+  voltz --ast <file>          print the parsed syntax tree
+  voltz --no-color            disable ANSI colours
+  voltz --version             print the version
+  voltz --help                show this help
 ```
 
 Program arguments become the global `args` array:
@@ -709,10 +722,12 @@ voltz-lang/
     style.py           ANSI colours
   examples/            runnable example programs (gui/ opens windows and games)
   addons/              bundled .addon command packs
+  assets/              logo, wordmark and social preview artwork
   tests/               unittest suite (220+ tests)
   packaging/           release build and install scripts
   release/             generated release artifacts
   editors/vscode/      syntax highlighting extension
+  .github/workflows/   continuous integration
   docs/grammar.md      EBNF grammar
 ```
 

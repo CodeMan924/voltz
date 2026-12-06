@@ -46,6 +46,7 @@ try {
         --onefile `
         --console `
         --name voltz `
+        --icon "$root\assets\logo.ico" `
         --distpath "$root\build\release" `
         --workpath "$root\build\pyinstaller" `
         --specpath "$root\build" `
@@ -73,7 +74,9 @@ try {
     Copy-Item "$root\examples" $stage -Recurse
     Copy-Item "$root\addons" $stage -Recurse
     Copy-Item "$root\docs" $stage -Recurse
+    Copy-Item "$root\assets" $stage -Recurse
     Copy-Item "$root\README.md" $stage
+    Copy-Item "$root\LICENSE" $stage
     Copy-Item "$root\packaging\install.ps1" $stage
     Copy-Item "$root\packaging\uninstall.ps1" $stage
     Copy-Item "$root\packaging\install.cmd" $stage
