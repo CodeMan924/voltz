@@ -1,0 +1,109 @@
+// catch_the_dot.voltz - a small real-time GUI game written in Voltz.
+//
+// Move the paddle with the Left/Right arrows (or A/D) and catch the falling
+// dot.  Every catch scores a point and makes the next dot fall faster.  Miss
+// three dots and the game ends.  Press R to play again.
+
+let state = {
+  paddle: 265,
+  dotX: 320,
+  dotY: 20,
+  speed: 170,
+  score: 0,
+  lives: 3,
+  best: 0,
+  over: false
+};
+
+fn reset(state) {
+  state.paddle = 265;
+  state.dotX = 320;
+  state.dotY = 20;
+  state.speed = 170;
+  state.score = 0;
+  state.lives = 3;
+  state.over = false;
+}
+
+fn update(state, dt, keys) {
+  if state.over {
+    return;
+  }
+
+  if keys.contains("Left") || keys.contains("a") {
+    state.paddle -= 480 * dt;
+  }
+  if keys.contains("Right") || keys.contains("d") {
+    state.paddle += 480 * dt;
+  }
+
+  if state.paddle < 0 {
+    state.paddle = 0;
+  }
+  if state.paddle > 530 {
+    state.paddle = 530;
+  }
+
+  state.dotY += state.speed * dt;
+
+  if state.dotY > 450 {
+    if state.dotX >= state.paddle && state.dotX <= state.paddle + 110 {
+      state.score += 1;
+      if state.score > state.best {
+        state.best = state.score;
+      }
+      state.speed += 12;
+    } else {
+      state.lives -= 1;
+      if state.lives <= 0 {
+        state.lives = 0;
+        state.over = true;
+      }
+    }
+
+    state.dotX = 30 + Math.random() * 580;
+    state.dotY = 10;
+  }
+}
+
+fn draw(state, screen) {
+  screen.clear("#0b1020");
+
+  for x in range(0, 640, 40) {
+    screen.line(x, 0, x, 480, "#121a33", 1);
+  }
+  for y in range(0, 480, 40) {
+    screen.line(0, y, 640, y, "#121a33", 1);
+  }
+
+  screen.rect(state.paddle, 440, 110, 16, "#00e5ff");
+  screen.circle(state.dotX, state.dotY, 12, "#ffd166");
+
+  screen.text("Score ${state.score}", 16, 14, "#ffffff", 20);
+  screen.text("Lives ${state.lives}", 500, 14, "#ffffff", 20);
+  screen.text("Best ${state.best}", 255, 14, "#7aa2f7", 18);
+
+  if state.over {
+    screen.rect(120, 180, 400, 120, "#1a1030");
+    screen.text("GAME OVER", 235, 202, "#ff6b6b", 32);
+    screen.text("Press R to play again", 210, 252, "#ffffff", 18);
+  }
+}
+
+game({
+  title: "Catch the Dot - Voltz",
+  width: 640,
+  height: 480,
+  fps: 60,
+  background: "#0b1020",
+  state: state,
+  update: update,
+  draw: draw,
+  keys: {
+    "r": fn(state) {
+      if state.over {
+        reset(state);
+      }
+    }
+  }
+});

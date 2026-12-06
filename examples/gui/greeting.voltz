@@ -1,0 +1,14 @@
+// A personalised greeting with a custom window title.
+//
+// Run it with:
+//   voltz run examples/gui/greeting.voltz Ada
+
+let name = "Voltz";
+if len(args) > 0 {
+  name = args[0];
+}
+
+let message = "hello, ${name}!";
+window(message, "Greeting from Voltz");
+
+print("you closed the window - hello again, ${name}!");

@@ -1,0 +1,6 @@
+// hello.voltz - the traditional first program.
+// Run me with:  voltz examples/hello.voltz  (or  voltz run examples/hello.voltz)
+
+let name = len(args) > 0 ? args[0] : "world";
+print("hello, ${name}!");
+print("this is Voltz, a small language with a spark.");

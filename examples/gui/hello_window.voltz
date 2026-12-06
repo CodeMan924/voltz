@@ -1,0 +1,9 @@
+// Open a real desktop window that says hello.
+//
+// Run it with:
+//   voltz run examples/gui/hello_window.voltz
+//
+// Close the window (or press Esc / Enter) to let the program continue.
+
+window("Dear User, Your voltz service has been terminated");
+print("window closed");

@@ -1,0 +1,158 @@
+// cube_hunt_3d.voltz - a first-person 3D game written in Voltz.
+//
+// Walk around the grid and collect the glowing cubes before the clock runs
+// out.  Left/Right or A/D turn, Up/Down or W/S move.  Collect every cube to
+// win.  Press R to restart, Esc to quit.
+
+let TARGETS = [
+  { x: 0, z: 8 },
+  { x: -6, z: 3 },
+  { x: 7, z: -4 },
+  { x: -3, z: -8 },
+  { x: 10, z: 9 },
+  { x: -11, z: -2 },
+  { x: 4, z: 13 },
+  { x: -8, z: 11 }
+];
+
+let state = {
+  x: 0,
+  z: 0,
+  yaw: 0,
+  score: 0,
+  time: 60,
+  alive: [],
+  over: false,
+  won: false
+};
+
+fn reset(state) {
+  state.x = 0;
+  state.z = 0;
+  state.yaw = 0;
+  state.score = 0;
+  state.time = 60;
+  state.alive = [];
+  for i in range(TARGETS.length) {
+    state.alive.push(true);
+  }
+  state.over = false;
+  state.won = false;
+}
+
+fn update(state, dt, keys) {
+  if state.over {
+    return;
+  }
+
+  let turn = 2.4 * dt;
+  if keys.contains("Left") || keys.contains("a") {
+    state.yaw -= turn;
+  }
+  if keys.contains("Right") || keys.contains("d") {
+    state.yaw += turn;
+  }
+
+  let move = 5.0 * dt;
+  let forwardX = Math.sin(state.yaw);
+  let forwardZ = Math.cos(state.yaw);
+  if keys.contains("Up") || keys.contains("w") {
+    state.x += forwardX * move;
+    state.z += forwardZ * move;
+  }
+  if keys.contains("Down") || keys.contains("s") {
+    state.x -= forwardX * move;
+    state.z -= forwardZ * move;
+  }
+
+  if state.x < -22 {
+    state.x = -22;
+  }
+  if state.x > 22 {
+    state.x = 22;
+  }
+  if state.z < -22 {
+    state.z = -22;
+  }
+  if state.z > 22 {
+    state.z = 22;
+  }
+
+  for i in range(TARGETS.length) {
+    if !state.alive[i] {
+      continue;
+    }
+    let target = TARGETS[i];
+    let dx = target.x - state.x;
+    let dz = target.z - state.z;
+    if Math.sqrt(dx * dx + dz * dz) < 1.2 {
+      state.alive[i] = false;
+      state.score += 1;
+      state.time += 4;
+    }
+  }
+
+  if state.score >= TARGETS.length {
+    state.over = true;
+    state.won = true;
+    return;
+  }
+
+  state.time -= dt;
+  if state.time <= 0 {
+    state.time = 0;
+    state.over = true;
+    state.won = false;
+  }
+}
+
+fn draw(state, world) {
+  world.clear("#060a16");
+  world.camera(state.x, 1.6, state.z, state.yaw, -4, 68);
+  world.grid(24, 2, "#16203a");
+
+  for i in range(TARGETS.length) {
+    if !state.alive[i] {
+      continue;
+    }
+    let target = TARGETS[i];
+    let bob = 0.5 + Math.sin(clock() * 2 + i) * 0.15;
+    world.cube(target.x, bob + 0.5, target.z, 0.9, "#00e5ff", clock() * 40 + i * 20);
+  }
+
+  world.text("Cubes ${state.score} / ${TARGETS.length}", 16, 14, "#ffffff", 20);
+  world.text("Time ${Math.floor(state.time)}", 520, 14, "#ffd166", 20);
+  world.text("WASD / arrows to move", 16, 448, "#565f89", 14);
+
+  if state.over {
+    world.rect(140, 170, 360, 140, "#0e1430");
+    if state.won {
+      world.text("YOU WIN!", 255, 192, "#7CFC98", 34);
+      world.text("Score ${state.score}", 290, 242, "#ffffff", 20);
+    } else {
+      world.text("TIME UP", 265, 192, "#ff6b6b", 34);
+      world.text("Score ${state.score}", 290, 242, "#ffffff", 20);
+    }
+    world.text("Press R to play again", 225, 276, "#ffffff", 16);
+  }
+}
+
+reset(state);
+
+game3d({
+  title: "Cube Hunt 3D - Voltz",
+  width: 640,
+  height: 480,
+  fps: 60,
+  background: "#060a16",
+  state: state,
+  update: update,
+  draw: draw,
+  keys: {
+    "r": fn(state) {
+      if state.over {
+        reset(state);
+      }
+    }
+  }
+});

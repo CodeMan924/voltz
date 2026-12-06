@@ -1,0 +1,35 @@
+{
+  "name": "voltz-language",
+  "displayName": "Voltz",
+  "description": "Syntax highlighting, bracket matching and comments for the Voltz programming language.",
+  "version": "1.0.0",
+  "publisher": "voltz-lang",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "voltz",
+        "aliases": [
+          "Voltz",
+          "voltz"
+        ],
+        "extensions": [
+          ".voltz"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "voltz",
+        "scopeName": "source.voltz",
+        "path": "./syntaxes/voltz.tmLanguage.json"
+      }
+    ]
+  }
+}

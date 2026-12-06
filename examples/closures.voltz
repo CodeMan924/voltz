@@ -1,0 +1,40 @@
+// closures.voltz - functions are values, and they remember their scope.
+
+fn makeCounter(start) {
+  let count = start;
+  return {
+    increment: fn() => count += 1,
+    decrement: fn() => count -= 1,
+    value: fn() => count,
+  };
+}
+
+let counter = makeCounter(10);
+counter.increment();
+counter.increment();
+counter.decrement();
+print("counter = ${counter.value()}");
+
+// Function factories and pipelines.
+fn multiplier(factor) {
+  return fn(value) => value * factor;
+}
+
+let double = multiplier(2);
+let triple = multiplier(3);
+
+let numbers = [1, 2, 3, 4, 5];
+let result = numbers
+  .map(double)
+  .filter(fn(n) => n > 4)
+  .map(triple);
+
+print("pipeline result = ${result}");
+
+// A tiny compose helper: compose(f, g)(x) == f(g(x))
+fn compose(f, g) {
+  return fn(x) => f(g(x));
+}
+
+let addOne = fn(x) => x + 1;
+print("compose(addOne, double)(20) = ${compose(addOne, double)(20)}");

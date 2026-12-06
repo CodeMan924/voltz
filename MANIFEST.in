@@ -1,0 +1,6 @@
+include README.md
+recursive-include examples *.voltz
+recursive-include addons *.addon
+recursive-include docs *.md
+recursive-include packaging *.py *.ps1 *.cmd
+recursive-include editors *

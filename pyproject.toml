@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voltz-lang"
+version = "1.0.0"
+description = "Voltz: a small, dynamically typed programming language implemented from scratch."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["language", "interpreter", "programming-language", "compiler"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Interpreters",
+]
+
+[project.scripts]
+voltz = "voltz.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["voltz*"]

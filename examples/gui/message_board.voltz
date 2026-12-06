@@ -1,0 +1,7 @@
+// A tiny message board, drawn one line at a time.
+
+let lines = ["hello", "from", "Voltz"];
+let message = lines.join(" ");
+
+window(message, "Hello from Voltz");
+print("closed the board");

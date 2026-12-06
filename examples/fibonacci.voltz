@@ -1,0 +1,27 @@
+// fibonacci.voltz - recursion and string interpolation.
+
+fn fibonacci(n) {
+  if n < 2 {
+    return n;
+  }
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+print("The first 15 Fibonacci numbers:");
+for i in range(15) {
+  print("  fibonacci(${i}) = ${fibonacci(i)}");
+}
+
+// Building the same sequence iteratively is much faster for large n.
+fn fibonacci_fast(n) {
+  let a = 0;
+  let b = 1;
+  for _ in range(n) {
+    let next = a + b;
+    a = b;
+    b = next;
+  }
+  return a;
+}
+
+print("fibonacci_fast(90) = ${fibonacci_fast(90)}");

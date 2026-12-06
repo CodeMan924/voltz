@@ -1,0 +1,14 @@
+// words.voltz - counting word frequencies with maps and methods.
+
+let text = "the quick brown fox jumps over the lazy dog the fox";
+let counts = {};
+
+for word in text.split(" ") {
+  counts[word] = counts.get(word, 0) + 1;
+}
+
+print("Word frequencies:");
+for word in counts.keys().sort() {
+  let bar = "#".repeat(counts[word]);
+  print("  ${word.padEnd(6)}${bar} ${counts[word]}");
+}

@@ -1,0 +1,118 @@
+{
+  "format": "voltz-addon",
+  "name": "text-tools",
+  "title": "Text Tools",
+  "version": "1.0.0",
+  "author": "Voltz",
+  "description": "Text, number and fun commands for the Voltz REPL.",
+  "commands": [
+    {
+      "name": "upper",
+      "usage": "<text>",
+      "description": "Print TEXT in uppercase.",
+      "code": "print(arg.upper());"
+    },
+    {
+      "name": "lower",
+      "usage": "<text>",
+      "description": "Print TEXT in lowercase.",
+      "code": "print(arg.lower());"
+    },
+    {
+      "name": "reverse",
+      "usage": "<text>",
+      "description": "Print TEXT backwards.",
+      "code": "print(arg.chars().reverse().join(''));"
+    },
+    {
+      "name": "shout",
+      "usage": "<text>",
+      "description": "Print TEXT in uppercase with an exclamation mark.",
+      "code": "print(arg.upper() + '!');"
+    },
+    {
+      "name": "count",
+      "usage": "<text>",
+      "description": "Count the characters in TEXT.",
+      "code": "print(len(arg));"
+    },
+    {
+      "name": "words",
+      "usage": "<text>",
+      "description": "Count the words in TEXT.",
+      "code": "print(len(arg.split()));"
+    },
+    {
+      "name": "echo",
+      "usage": "<text>",
+      "description": "Print TEXT back unchanged.",
+      "code": "print(arg);"
+    },
+    {
+      "name": "greet",
+      "usage": "<name>",
+      "description": "Say hello to NAME.",
+      "code": "print('hello, ' + arg.trim() + '!');"
+    },
+    {
+      "name": "sum",
+      "usage": "<numbers...>",
+      "description": "Add numbers together.",
+      "code": "print(sum(argv.map(fn(x) => float(x))));"
+    },
+    {
+      "name": "avg",
+      "usage": "<numbers...>",
+      "description": "Average a list of numbers.",
+      "code": "if len(argv) == 0 { print('usage: :avg <numbers...>'); } else { let nums = argv.map(fn(x) => float(x)); print(sum(nums) / len(nums)); }"
+    },
+    {
+      "name": "min",
+      "usage": "<numbers...>",
+      "description": "Print the smallest number.",
+      "code": "if len(argv) == 0 { print('usage: :min <numbers...>'); } else { print(min(argv.map(fn(x) => float(x)))); }"
+    },
+    {
+      "name": "max",
+      "usage": "<numbers...>",
+      "description": "Print the largest number.",
+      "code": "if len(argv) == 0 { print('usage: :max <numbers...>'); } else { print(max(argv.map(fn(x) => float(x)))); }"
+    },
+    {
+      "name": "pick",
+      "usage": "<one> <two> ...",
+      "description": "Pick one of the words at random.",
+      "code": "if len(argv) == 0 { print('usage: :pick <one> <two> ...'); } else { print(argv[int(Math.random() * len(argv))]); }"
+    },
+    {
+      "name": "roll",
+      "usage": "[sides]",
+      "description": "Roll a die (default 6 sides).",
+      "code": "let sides = 6; if len(argv) > 0 { sides = int(argv[0]); } print(int(Math.random() * sides) + 1);"
+    },
+    {
+      "name": "coin",
+      "usage": "",
+      "description": "Flip a coin: heads or tails.",
+      "code": "if Math.random() < 0.5 { print('heads'); } else { print('tails'); }"
+    },
+    {
+      "name": "sort",
+      "usage": "<words...>",
+      "description": "Sort words alphabetically.",
+      "code": "print(argv.sort().join(' '));"
+    },
+    {
+      "name": "unique",
+      "usage": "<words...>",
+      "description": "Remove duplicate words.",
+      "code": "let out = []; for word in argv { if !out.contains(word) { out.push(word); } } print(out.join(' '));"
+    },
+    {
+      "name": "table",
+      "usage": "<number>",
+      "description": "Print a multiplication table from 1 to 10.",
+      "code": "if len(argv) == 0 { print('usage: :table <number>'); } else { let n = int(argv[0]); for i in range(1, 11) { print('${n} x ${i} = ${n * i}'); } }"
+    }
+  ]
+}

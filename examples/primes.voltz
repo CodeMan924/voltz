@@ -1,0 +1,20 @@
+// primes.voltz - the sieve of Eratosthenes.
+
+let limit = 500;
+let is_prime = range(limit + 1).map(fn(_) => true);
+let primes = [];
+
+for n in range(2, limit + 1) {
+  if is_prime[n] {
+    primes.push(n);
+    let multiple = n * n;
+    while multiple <= limit {
+      is_prime[multiple] = false;
+      multiple += n;
+    }
+  }
+}
+
+print("Primes below ${limit}:");
+print(primes);
+print("found ${primes.length} primes");
