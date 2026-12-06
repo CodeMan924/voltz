@@ -41,6 +41,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     (":addons", "list installed addons and their commands"),
     (":examples", "list the example programs"),
     (":voltz_ide [file]", "open the Voltz desktop IDE"),
+    (":shell", "open the Voltz command prompt"),
     (":reset", "forget every variable and function"),
     (":clear", "clear the screen"),
     (":version", "print the version"),
@@ -374,6 +375,12 @@ class Repl:
             return None
         if command == ":voltz_ide":
             self._launch_ide(argument)
+            return None
+        if command == ":shell":
+            from .shell import Shell
+
+            Shell(color=self.color, stdout=self.out).run()
+            self._note("back in the Voltz REPL")
             return None
 
         custom = self.custom_commands.get(command.lower())

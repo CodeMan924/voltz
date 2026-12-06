@@ -8,11 +8,14 @@ $ErrorActionPreference = "Stop"
 $root = Join-Path $env:LOCALAPPDATA "Voltz"
 $bin = Join-Path $root "bin"
 
-$alias = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\voltz.cmd"
-if (Test-Path $alias) {
-    $content = Get-Content $alias -Raw
-    if ($content -and $content.Contains((Join-Path $bin "voltz.exe"))) {
-        Remove-Item $alias -Force
+$aliasDir = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps"
+foreach ($name in @("voltz.cmd", "voltz-shell.cmd")) {
+    $alias = Join-Path $aliasDir $name
+    if (Test-Path $alias) {
+        $content = Get-Content $alias -Raw
+        if ($content -and $content.Contains((Join-Path $bin "voltz.exe"))) {
+            Remove-Item $alias -Force
+        }
     }
 }
 

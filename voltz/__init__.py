@@ -9,5 +9,5 @@ from .lexer import Lexer
 from .parser import Parser
 from .interpreter import Interpreter
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = ["Lexer", "Parser", "Interpreter", "__version__"]

@@ -61,6 +61,7 @@ try {
         --hidden-import voltz.game `
         --hidden-import voltz.game3d `
         --hidden-import voltz.repl `
+        --hidden-import voltz.shell `
         --hidden-import voltz.lexer `
         "$root\packaging\voltz_entry.py"
     if ($LASTEXITCODE -ne 0) {

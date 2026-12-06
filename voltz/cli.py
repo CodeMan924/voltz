@@ -19,6 +19,7 @@ Usage:
   voltz run <file.voltz>      run a program
   voltz <file.voltz>          same as run
   voltz repl                  start the REPL
+  voltz shell                 open the Voltz command prompt
   voltz ide [file.voltz]      open the Voltz desktop IDE
   voltz --tokens <file>       print the token stream
   voltz --ast <file>          print the parsed syntax tree
@@ -47,6 +48,13 @@ def main(argv: list[str] | None = None) -> int:
         if "--no-color" in arguments:
             color = False
         return Repl(color=color).run()
+
+    if arguments[0] in ("shell", "sh", "prompt"):
+        from .shell import Shell
+
+        if "--no-color" in arguments:
+            color = False
+        return Shell(color=color).run()
 
     if arguments[0] == "ide":
         from . import ide

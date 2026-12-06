@@ -11,7 +11,7 @@ resulting `.vsix`:
 ```powershell
 cd editors/vscode
 npx @vscode/vsce package
-code --install-extension voltz-language-1.1.0.vsix
+code --install-extension voltz-language-1.2.0.vsix
 ```
 
 For development, open this folder in VS Code and press **F5** to launch an

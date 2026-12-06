@@ -40,6 +40,11 @@ try {
     New-Item -ItemType Directory -Force -Path $aliasDir | Out-Null
     $shim = "@echo off`r`n`"$bin\voltz.exe`" %*`r`n"
     Set-Content -Path $alias -Value $shim -Encoding ASCII
+
+    # A dedicated command prompt on Windows: `voltz-shell`.
+    $shellAlias = Join-Path $aliasDir "voltz-shell.cmd"
+    $shellShim = "@echo off`r`n`"$bin\voltz.exe`" shell %*`r`n"
+    Set-Content -Path $shellAlias -Value $shellShim -Encoding ASCII
 }
 catch {
     Write-Host "Could not create the WindowsApps shortcut: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -79,6 +84,7 @@ Write-Host "The 'voltz' command is ready in this terminal and in new ones." -For
 Write-Host ""
 Write-Host "Try:" -ForegroundColor Cyan
 Write-Host "  voltz --version"
+Write-Host "  voltz shell"
 Write-Host "  voltz examples\hello.voltz"
 Write-Host "  voltz ide"
 Write-Host ""

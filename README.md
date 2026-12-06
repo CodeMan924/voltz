@@ -53,6 +53,9 @@ python -m voltz examples/gui/hello_window.voltz
 # Start the REPL
 python -m voltz
 
+# Open the Voltz command prompt
+python -m voltz shell
+
 # Run the tests
 python -m unittest discover -s tests
 ```
@@ -66,6 +69,40 @@ voltz examples/hello.voltz
 ```
 
 Files use the **`.voltz`** extension and must be UTF-8.
+
+### The Voltz shell
+
+Voltz ships its own command prompt. It runs on **Windows, macOS and Linux**,
+needs no extra packages, and mixes everyday shell commands with Voltz:
+
+```powershell
+voltz shell        # or: voltz-shell
+```
+
+```text
+Voltz Shell 1.2.0 - a small language with a spark
+Type help for commands, exit to leave. External commands run in your OS shell.
+
+voltz ~/code> ls
+examples/  src/  README.md
+voltz ~/code> cd examples
+voltz ~/code/examples> run hello.voltz
+hello, world!
+voltz ~/code/examples> git status
+On branch main
+...
+voltz ~/code/examples> exit
+```
+
+Built in: `cd`, `pwd`, `ls`/`dir`, `cat`/`type`, `echo`, `env`/`export`,
+`which`/`where`, `history`, `clear`/`cls`, `run <file>`, `repl`, `ide`,
+`voltz <args>` and `exit`. Everything else is passed to the platform shell
+(`cmd.exe` on Windows, `/bin/sh` on macOS and Linux), so `git`, `npm`, `pip`
+and friends keep working.
+
+The prompt shows `~` for your home directory. Arrow-key history works wherever
+Python's `readline` is available, and `history` works everywhere. On Windows
+the installer also creates a standalone `voltz-shell` command.
 
 ### Install a release (Windows, no Python needed)
 
@@ -93,7 +130,7 @@ No administrator rights are needed. To remove it again, run `uninstall.cmd`.
 ### Install from the Python package
 
 ```powershell
-pip install voltz_lang-1.1.0-py3-none-any.whl
+pip install voltz_lang-1.2.0-py3-none-any.whl
 voltz --version
 ```
 
@@ -498,6 +535,7 @@ stack, and the REPL keeps functions alive across entries.
   voltz run <file.voltz>      run a program
   voltz <file.voltz>          same as run
   voltz repl                  start the REPL
+  voltz shell                 open the Voltz command prompt
   voltz ide [file.voltz]      open the Voltz desktop IDE
   voltz --tokens <file>       print the token stream
   voltz --ast <file>          print the parsed syntax tree
@@ -520,7 +558,7 @@ Set `NO_COLOR=1` to disable ANSI colours.
 ```
 $ python -m voltz
 
-Voltz 1.1.0 - a small language with a spark
+Voltz 1.2.0 - a small language with a spark
 Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 
 >>> let xs = [1, 2, 3];
@@ -534,7 +572,8 @@ Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 Commands: `:help`, `:vars`, `:var_build`, `:var_change`, `:var_show`,
 `:var_delete`, `:var_add`, `:builtins`, `:type`, `:time`, `:tokens`, `:ast`,
 `:history`, `:load`, `:run`, `:pwd`, `:cd`, `:ls`, `:add_customs`, `:addons`,
-`:examples`, `:voltz_ide`, `:reset`, `:clear`, `:version`, `:about`, `:quit`.
+`:examples`, `:voltz_ide`, `:shell`, `:reset`, `:clear`, `:version`, `:about`,
+`:quit`.
 Multi-line input is detected automatically.
 
 ### REPL inspection commands
@@ -741,6 +780,7 @@ voltz-lang/
     __main__.py        enables python -m voltz
     cli.py             command-line interface
     repl.py            interactive shell
+    shell.py           the Voltz command prompt for Windows, macOS and Linux
     ide.py             IDE launcher and process management
     ide_app.py         Tkinter editor, explorer and runner
     gui.py             window() support built on Tkinter
@@ -871,4 +911,4 @@ provides syntax highlighting, bracket matching and comment toggling for
 
 ---
 
-Voltz 1.1.0 — built from scratch, one token at a time.
+Voltz 1.2.0 — built from scratch, one token at a time.
