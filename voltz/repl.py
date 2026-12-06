@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
+import time
+from pathlib import Path
 
 from . import addons as addon_lib
 from . import style
@@ -13,42 +16,72 @@ from .interpreter import Interpreter
 from .parser import Parser
 from .runtime import resource_path
 from .tokens import KEYWORDS
-from .values import NativeFunction, is_number, voltz_repr
+from .values import NativeFunction, is_number, type_name, voltz_repr
 
-HELP = """\
-Commands
-  :help               show this help
-  :vars               list the variables you have defined
-  :var_build          create a number variable (asks for a name and start)
-  :var_change         change a number variable
-  :var_show [name]    show one variable
-  :var_delete [name]  delete a variable
-  :var_add [name] [n] add n to a number variable (default 1)
-  :add_customs [file] install commands from a .addon file
-  :addons             list installed addons and their commands
-  :load <file>        run a Voltz file in this session
-  :examples           list the example programs
-  :voltz_ide           open the Voltz desktop IDE
-  :reset              forget every variable and function
-  :clear              clear the screen
-  :version            print the version
-  :about              about Voltz
-  :quit               leave the REPL
+COMMANDS: tuple[tuple[str, str], ...] = (
+    (":help [command]", "show this help, or help for one command"),
+    (":vars", "list the variables you have defined"),
+    (":var_build [name] [start]", "create a number variable"),
+    (":var_change [name] [value]", "change a number variable"),
+    (":var_show [name]", "show one variable"),
+    (":var_delete [name]", "delete a variable"),
+    (":var_add [name] [n]", "add n to a number variable (default 1)"),
+    (":builtins", "list the built-in functions"),
+    (":type <expression>", "print the type of an expression"),
+    (":time <code>", "run code and report how long it took"),
+    (":tokens <code>", "show the token stream for a snippet"),
+    (":ast <code>", "show the parsed syntax tree for a snippet"),
+    (":history [count|clear]", "show or clear this session's history"),
+    (":load <file>", "run a Voltz file in this session"),
+    (":run <file>", "alias for :load"),
+    (":pwd", "print the current working directory"),
+    (":cd [dir]", "change the working directory (default: home)"),
+    (":ls [dir]", "list files in a directory"),
+    (":add_customs [file]", "install commands from a .addon file"),
+    (":addons", "list installed addons and their commands"),
+    (":examples", "list the example programs"),
+    (":voltz_ide [file]", "open the Voltz desktop IDE"),
+    (":reset", "forget every variable and function"),
+    (":clear", "clear the screen"),
+    (":version", "print the version"),
+    (":about", "about Voltz"),
+    (":quit", "leave the REPL"),
+)
+
+_ALIASES = {
+    ":q": ":quit",
+    ":exit": ":quit",
+    ":var_list": ":vars",
+    ":var_del": ":var_delete",
+}
+
+HELP = (
+    "Commands\n"
+    + "".join(
+        f"  {usage:<28} {description}\n" for usage, description in COMMANDS
+    )
+    + """\
 Anything else is Voltz code.  Try:
 
   let name = "world";
   print("hello, ${name}!");
   [1, 2, 3].map(fn(x) => x * x)
 """
+)
 
 BUILTIN_COMMANDS = frozenset(
-    {
-        ":help", ":quit", ":q", ":exit", ":vars", ":var_list",
-        ":var_build", ":var_change", ":var_show", ":var_delete", ":var_del",
-        ":var_add", ":add_customs", ":addons", ":load", ":examples",
-        ":voltz_ide", ":reset", ":clear", ":version", ":about",
-    }
+    {usage.split()[0] for usage, _ in COMMANDS} | set(_ALIASES)
 )
+
+
+def _format_seconds(seconds: float) -> str:
+    if seconds < 1:
+        return f"{seconds * 1000:.2f} ms"
+    if seconds < 60:
+        return f"{seconds:.3f} s"
+    minutes, rest = divmod(seconds, 60)
+    return f"{int(minutes)} min {rest:.1f} s"
+
 
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 
@@ -135,6 +168,8 @@ class Repl:
         self.color = color
         self.interp = Interpreter(filename="<repl>", source="", stdout=self.out)
         self.interp.echo = True
+        self.history: list[str] = []
+        self.builtin_names = self._snapshot_builtins()
         self.addons: list[addon_lib.Addon] = []
         self.addon_errors: list[tuple[str, str]] = []
         self.custom_commands: dict[
@@ -162,11 +197,15 @@ class Repl:
                 continue
 
             if not buffer and line.strip().startswith(":"):
+                if line.strip():
+                    self.history.append(line.rstrip())
                 status = self._command(line.strip())
                 if status is not None:
                     return status
                 continue
 
+            if line.strip():
+                self.history.append(line.rstrip())
             buffer.append(line)
             source = "\n".join(buffer)
             if needs_more(source):
@@ -250,7 +289,7 @@ class Repl:
         if command in (":quit", ":q", ":exit"):
             return 0
         if command == ":help":
-            self._show_help()
+            self._show_help(argument)
             return None
         if command in (":vars", ":var_list"):
             self._show_vars()
@@ -269,6 +308,33 @@ class Repl:
             return None
         if command == ":var_add":
             self._var_add(argument)
+            return None
+        if command == ":builtins":
+            self._show_builtins()
+            return None
+        if command == ":type":
+            self._show_type(argument)
+            return None
+        if command == ":time":
+            self._time_source(argument)
+            return None
+        if command == ":tokens":
+            self._tokens(argument)
+            return None
+        if command == ":ast":
+            self._ast(argument)
+            return None
+        if command == ":history":
+            self._history(argument)
+            return None
+        if command == ":pwd":
+            self._pwd()
+            return None
+        if command == ":cd":
+            self._cd(argument)
+            return None
+        if command == ":ls":
+            self._ls(argument)
             return None
         if command == ":add_customs":
             self._add_customs(argument)
@@ -292,6 +358,7 @@ class Repl:
                 filename="<repl>", source="", stdout=self.out
             )
             self.interp.echo = True
+            self.builtin_names = self._snapshot_builtins()
             for addon in self.addons:
                 self._run_setup(addon)
             self._note("session reset")
@@ -299,9 +366,9 @@ class Repl:
         if command == ":clear":
             self.out.write("\033[2J\033[H")
             return None
-        if command == ":load":
+        if command in (":load", ":run"):
             if not argument:
-                self._note("usage: :load <file.voltz>")
+                self._note(f"usage: {command} <file.voltz>")
                 return None
             self._load(argument)
             return None
@@ -332,9 +399,169 @@ class Repl:
             self._note("no variables yet")
 
     # ------------------------------------------------------------------
+    # Inspection, timing and filesystem commands
+    # ------------------------------------------------------------------
+    def _snapshot_builtins(self) -> list[str]:
+        """Names installed by ``install_builtins`` for the current session."""
+        return sorted(self.interp.globals.consts)
+
+    def _show_builtins(self) -> None:
+        items: list[str] = []
+        for name in self.builtin_names:
+            found, value = self.interp.globals.get(name)
+            if not found:
+                continue
+            label = (
+                "function"
+                if isinstance(value, NativeFunction)
+                else type_name(value)
+            )
+            items.append(f"{name} ({label})")
+
+        if not items:
+            self._note("no built-ins found")
+            return
+
+        width = max(len(item) for item in items) + 2
+        columns = 3 if width * 3 <= 90 else 2 if width * 2 <= 90 else 1
+        for start in range(0, len(items), columns):
+            row = items[start : start + columns]
+            line = "".join(item.ljust(width) for item in row).rstrip()
+            self.out.write(line + "\n")
+        self._note(f"{len(items)} built-ins")
+
+    def _show_type(self, argument: str) -> None:
+        expression = argument.strip().rstrip(";").strip()
+        if not expression:
+            self._note("usage: :type <expression>")
+            return
+
+        previous_echo = self.interp.echo
+        self.interp.echo = False
+        try:
+            self._run_source(f"print(type({expression}));", "<repl>")
+        finally:
+            self.interp.echo = previous_echo
+
+    def _time_source(self, argument: str) -> None:
+        source = argument.strip()
+        if not source:
+            self._note("usage: :time <code>")
+            return
+
+        started = time.perf_counter()
+        ok = self._run_source(source, "<timer>")
+        elapsed = time.perf_counter() - started
+        if ok:
+            self._note(f"took {_format_seconds(elapsed)}")
+
+    def _tokens(self, argument: str) -> None:
+        source = argument.strip()
+        if not source:
+            self._note("usage: :tokens <code>")
+            return
+
+        from .lexer import Lexer
+
+        try:
+            tokens = list(Lexer(source, "<repl>").scan())
+        except VoltzError as error:
+            self.out.write(format_error(error, color=self.color) + "\n")
+            return
+
+        for token in tokens:
+            self.out.write(
+                f"{token.line:>4}:{token.col:<4} "
+                f"{token.type:<12} {token.lexeme!r}\n"
+            )
+        self._note(f"{len(tokens)} tokens")
+
+    def _ast(self, argument: str) -> None:
+        source = argument.strip()
+        if not source:
+            self._note("usage: :ast <code>")
+            return
+
+        try:
+            program = Parser(source, "<repl>").parse()
+        except VoltzError as error:
+            self.out.write(format_error(error, color=self.color) + "\n")
+            return
+
+        self.out.write(repr(program) + "\n")
+
+    def _history(self, argument: str) -> None:
+        text = argument.strip().lower()
+        if text in ("clear", "reset"):
+            self.history.clear()
+            self._note("history cleared")
+            return
+
+        limit = 20
+        if text:
+            try:
+                limit = max(1, int(text))
+            except ValueError:
+                self._note("usage: :history [count|clear]")
+                return
+
+        if not self.history:
+            self._note("no history yet")
+            return
+
+        start = max(0, len(self.history) - limit)
+        for number, entry in enumerate(self.history[start:], start + 1):
+            self.out.write(f"{number:>4}  {entry}\n")
+
+    def _pwd(self) -> None:
+        self.out.write(os.getcwd() + "\n")
+
+    def _cd(self, argument: str) -> None:
+        target = argument.strip() or str(Path.home())
+        path = Path(target).expanduser()
+        try:
+            os.chdir(path)
+        except OSError as error:
+            self._note(f"could not change directory: {error}")
+            return
+        self.out.write(os.getcwd() + "\n")
+
+    def _ls(self, argument: str) -> None:
+        target = argument.strip() or "."
+        path = Path(target).expanduser()
+        if not path.is_dir():
+            self._note(f"not a directory: {target}")
+            return
+
+        try:
+            entries = sorted(
+                path.iterdir(),
+                key=lambda entry: (not entry.is_dir(), entry.name.lower()),
+            )
+        except OSError as error:
+            self._note(f"could not list {target}: {error}")
+            return
+
+        if not entries:
+            self._note("(empty directory)")
+            return
+
+        shown = entries[:200]
+        for entry in shown:
+            marker = "/" if entry.is_dir() else ""
+            self.out.write(f"{entry.name}{marker}\n")
+        if len(entries) > len(shown):
+            self._note(f"... and {len(entries) - len(shown)} more")
+
+    # ------------------------------------------------------------------
     # Help and addons
     # ------------------------------------------------------------------
-    def _show_help(self) -> None:
+    def _show_help(self, argument: str = "") -> None:
+        topic = argument.strip()
+        if topic:
+            self._show_command_help(topic)
+            return
+
         self.out.write(HELP)
         if not self.custom_commands:
             self._note(
@@ -351,6 +578,29 @@ class Repl:
             self.out.write(
                 f"{label:<28} {description}  [{addon.display_name}]\n"
             )
+
+    def _show_command_help(self, topic: str) -> None:
+        key = topic if topic.startswith(":") else f":{topic}"
+        key = _ALIASES.get(key, key).lower()
+
+        for usage, description in COMMANDS:
+            if usage.split()[0].lower() == key:
+                self.out.write(f"{usage}\n  {description}\n")
+                if key == ":help":
+                    self._note("example: :help var_build")
+                return
+
+        custom = self.custom_commands.get(key)
+        if custom is not None:
+            addon, spec = custom
+            usage = f" {spec.usage}" if spec.usage else ""
+            self.out.write(f"{spec.command}{usage}\n")
+            if spec.description:
+                self.out.write(f"  {spec.description}\n")
+            self.out.write(f"  from addon {addon.display_name}\n")
+            return
+
+        self._note(f"unknown command {topic!r} - type :help")
 
     def _load_addons(self) -> None:
         for path, addon, error in addon_lib.discover():
@@ -814,6 +1064,7 @@ class Repl:
         self.out.write(
             "Hand-written lexer, parser and interpreter. No dependencies.\n"
         )
+        self.out.write("https://github.com/CodeMan924/voltz\n")
         self.out.write("Type :help for commands.\n")
 
     # ------------------------------------------------------------------

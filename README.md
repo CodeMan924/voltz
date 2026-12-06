@@ -93,7 +93,7 @@ No administrator rights are needed. To remove it again, run `uninstall.cmd`.
 ### Install from the Python package
 
 ```powershell
-pip install voltz_lang-1.0.0-py3-none-any.whl
+pip install voltz_lang-1.1.0-py3-none-any.whl
 voltz --version
 ```
 
@@ -520,7 +520,7 @@ Set `NO_COLOR=1` to disable ANSI colours.
 ```
 $ python -m voltz
 
-Voltz 1.0.0 - a small language with a spark
+Voltz 1.1.0 - a small language with a spark
 Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 
 >>> let xs = [1, 2, 3];
@@ -532,9 +532,47 @@ Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 ```
 
 Commands: `:help`, `:vars`, `:var_build`, `:var_change`, `:var_show`,
-`:var_delete`, `:var_add`, `:add_customs`, `:addons`, `:load <file>`,
+`:var_delete`, `:var_add`, `:builtins`, `:type`, `:time`, `:tokens`, `:ast`,
+`:history`, `:load`, `:run`, `:pwd`, `:cd`, `:ls`, `:add_customs`, `:addons`,
 `:examples`, `:voltz_ide`, `:reset`, `:clear`, `:version`, `:about`, `:quit`.
 Multi-line input is detected automatically.
+
+### REPL inspection commands
+
+The REPL doubles as a workbench. `:type` names the type of an expression,
+`:time` reports how long a snippet takes, and `:tokens` / `:ast` expose the
+pipeline:
+
+```
+>>> :type 1 + 2
+number
+>>> :time [1, 2, 3].map(fn(x) => x * x)
+[1, 4, 9]
+took 0.17 ms
+>>> :tokens let x = 1;
+   1:1    let          'let'
+   1:5    IDENT        'x'
+   1:7    =            '='
+   1:9    NUMBER       '1'
+   1:10   ;            ';'
+   1:11   EOF          ''
+>>> :ast 1 + 2
+Block(statements=[ExprStmt(expr=Binary(op='+', ...
+```
+
+`:builtins` lists everything installed by the runtime, `:history` shows what
+you have typed (`:history 10`, `:history clear`), and `:pwd` / `:cd` / `:ls`
+move around the filesystem without leaving the session. `:help <command>`
+explains a single command:
+
+```
+>>> :help time
+:time <code>
+  run code and report how long it took
+```
+
+`:run <file>` is an alias for `:load <file>`; both execute a program in the
+current session so its functions and variables stay available.
 
 At the `>>>` prompt you type **Voltz code**, not shell commands. A bare word
 like `hu` is an undefined variable and produces an error; that is expected.
@@ -833,4 +871,4 @@ provides syntax highlighting, bracket matching and comment toggling for
 
 ---
 
-Voltz 1.0.0 — built from scratch, one token at a time.
+Voltz 1.1.0 — built from scratch, one token at a time.

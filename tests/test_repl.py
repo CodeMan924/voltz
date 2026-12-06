@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -302,8 +304,119 @@ class TestVariableCommands(unittest.TestCase):
         repl._command(":help")
         text = out.getvalue()
         for command in (":var_build", ":var_change", ":var_show",
-                        ":var_delete", ":var_add", ":examples"):
+                        ":var_delete", ":var_add", ":examples",
+                        ":builtins", ":time", ":history"):
             self.assertIn(command, text)
+
+
+class TestInspectionCommands(unittest.TestCase):
+    def make_repl(self) -> tuple[Repl, io.StringIO]:
+        out = io.StringIO()
+        return Repl(color=False, stdout=out), out
+
+    def test_builtins_lists_functions_and_values(self):
+        repl, out = self.make_repl()
+        repl._command(":builtins")
+        text = out.getvalue()
+        self.assertIn("print (function)", text)
+        self.assertIn("Math (map)", text)
+        self.assertIn("args (array)", text)
+
+    def test_type_command(self):
+        repl, out = self.make_repl()
+        repl._command(":type 1 + 2")
+        repl._command(':type "hi"')
+        repl._command(":type [1, 2]")
+        lines = [
+            line.strip()
+            for line in out.getvalue().splitlines()
+            if line.strip()
+        ]
+        self.assertEqual(lines[:3], ["number", "string", "array"])
+
+    def test_time_command(self):
+        repl, out = self.make_repl()
+        repl._command(":time 1 + 1")
+        text = out.getvalue()
+        self.assertIn("2", text)
+        self.assertIn("took", text)
+
+    def test_tokens_command(self):
+        repl, out = self.make_repl()
+        repl._command(":tokens let x = 1;")
+        text = out.getvalue()
+        self.assertIn("IDENT", text)
+        self.assertIn("'x'", text)
+
+    def test_ast_command(self):
+        repl, out = self.make_repl()
+        repl._command(":ast 1 + 2")
+        self.assertIn("Binary", out.getvalue())
+
+    def test_history_can_be_limited_and_cleared(self):
+        repl, out = self.make_repl()
+        repl.history.extend(["one", "two", "three"])
+
+        repl._command(":history 2")
+        text = out.getvalue()
+        self.assertIn("two", text)
+        self.assertIn("three", text)
+        self.assertNotIn("one", text)
+
+        out.truncate(0)
+        out.seek(0)
+        repl._command(":history clear")
+        self.assertEqual(repl.history, [])
+        self.assertIn("history cleared", out.getvalue())
+
+    def test_cd_pwd_and_ls(self):
+        repl, out = self.make_repl()
+        original = os.getcwd()
+
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                Path(folder, "note.txt").write_text("hi", encoding="utf-8")
+                Path(folder, "sub").mkdir()
+
+                repl._command(f":cd {folder}")
+                self.assertTrue(os.path.samefile(os.getcwd(), folder))
+
+                out.truncate(0)
+                out.seek(0)
+                repl._command(":pwd")
+                self.assertIn(folder, out.getvalue())
+
+                out.truncate(0)
+                out.seek(0)
+                repl._command(":ls")
+                listing = out.getvalue()
+                self.assertIn("note.txt", listing)
+                self.assertIn("sub/", listing)
+            finally:
+                # Windows cannot remove a directory that is still the cwd.
+                os.chdir(original)
+
+    def test_help_for_one_command(self):
+        repl, out = self.make_repl()
+        repl._command(":help time")
+        text = out.getvalue()
+        self.assertIn(":time <code>", text)
+        self.assertIn("how long it took", text)
+
+    def test_help_with_unknown_topic(self):
+        repl, out = self.make_repl()
+        repl._command(":help nope")
+        self.assertIn("unknown command", out.getvalue())
+
+    def test_run_is_an_alias_for_load(self):
+        repl, out = self.make_repl()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "demo.voltz")
+            path.write_text('print("from a file");', encoding="utf-8")
+            repl._command(f":run {path}")
+        text = out.getvalue()
+        self.assertIn("from a file", text)
+        self.assertIn("loaded", text)
 
 
 if __name__ == "__main__":
