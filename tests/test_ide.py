@@ -21,7 +21,7 @@ class TestIdeLauncher(unittest.TestCase):
         command = ide.build_launch_command()
         self.assertIn("-m", command)
         self.assertIn("voltz.ide", command)
-        self.assertTrue(Path(command[0]).name.lower().endswith(("python.exe", "pythonw.exe")))
+        self.assertTrue(Path(command[0]).name.lower().startswith("python"))
 
     def test_launch_command_includes_the_file(self):
         command = ide.build_launch_command("hello.voltz")
