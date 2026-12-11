@@ -51,8 +51,8 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           gh release upload "$TAG" \
-            release/Voltz-*-macos-${{ matrix.arch }}.tar.gz \
-            release/Voltz-*-macos-${{ matrix.arch }}.tar.gz.sha256 \
+            release/Voltz-*-macos-*.tar.gz \
+            release/Voltz-*-macos-*.tar.gz.sha256 \
             --clobber
 
   checksums:

@@ -27,7 +27,8 @@ PYTHON="${PYTHON:-python3}"
 VERSION="$("$PYTHON" -c 'import voltz; print(voltz.__version__)')"
 ARCH="$(uname -m)"
 case "$ARCH" in
-    arm64|x86_64) ;;
+    arm64) ;;
+    x86_64|amd64) ARCH="x64" ;;
     *)
         echo "Unsupported architecture: $ARCH" >&2
         exit 1
