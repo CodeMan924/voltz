@@ -60,12 +60,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          mkdir assets
-          cd assets
+          mkdir -p downloaded
+          cd downloaded
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY"
           rm -f SHA256SUMS.txt *.sha256
           sha256sum * > SHA256SUMS.txt
