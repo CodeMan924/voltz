@@ -80,7 +80,7 @@ voltz shell        # or: voltz-shell
 ```
 
 ```text
-Voltz Shell 1.2.1 - a small language with a spark
+Voltz Shell 1.2.2 - a small language with a spark
 Type help for commands, exit to leave. External commands run in your OS shell.
 
 voltz ~/code> ls
@@ -100,8 +100,8 @@ else is passed to the platform shell (`cmd.exe` on Windows, `/bin/sh` on
 macOS and Linux), so `git`, `npm`, `pip` and friends keep working.
 
 The prompt shows `~` for your home directory. Arrow-key history works wherever
-Python's `readline` is available, and `history` works everywhere. On Windows
-the installer also creates a standalone `voltz-shell` command.
+Python's `readline` is available, and `history` works everywhere. The Windows
+and macOS installers also create a standalone `voltz-shell` command.
 
 ### Install a release (Windows, no Python needed)
 
@@ -126,10 +126,40 @@ voltz ide
 
 No administrator rights are needed. To remove it again, run `uninstall.cmd`.
 
+### Install a release (macOS, no admin rights)
+
+Download the tarball for your Mac:
+
+- `Voltz-1.2.2-macos-arm64.tar.gz` - Apple Silicon
+- `Voltz-1.2.2-macos-x64.tar.gz` - Intel
+- `Voltz-1.2.2-macos-source.tar.gz` - both, needs Python 3.10+
+
+Then extract it and run the installer:
+
+```bash
+tar -xzf Voltz-1.2.2-macos-arm64.tar.gz
+cd Voltz-1.2.2-macos-arm64
+bash install.sh
+```
+
+The installer puts Voltz in `~/Library/Application Support/Voltz`, links the
+`voltz` and `voltz-shell` commands into `~/.local/bin`, and adds that folder to
+your PATH in `~/.zprofile`. Open a new Terminal and start it:
+
+```bash
+voltz --version
+voltz shell
+```
+
+You can also double-click **`Voltz Shell.command`** in the download. No
+administrator rights are required. The source tarball works on Intel and Apple
+Silicon alike, installs the bundled source directly - no downloads, no pip -
+and only needs Python 3.10+. Remove either install with `bash uninstall.sh`.
+
 ### Install from the Python package
 
 ```powershell
-pip install voltz_lang-1.2.1-py3-none-any.whl
+pip install voltz_lang-1.2.2-py3-none-any.whl
 voltz --version
 ```
 
@@ -138,12 +168,27 @@ It has no other dependencies.
 
 ### Build the release yourself
 
+On Windows:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\packaging\build_release.ps1
 ```
 
-The script runs the tests, builds the wheel and source archive, bundles
-`voltz.exe` with PyInstaller, and writes everything to `release/`.
+On macOS (builds the native tarball for the current architecture):
+
+```bash
+python3 -m pip install --upgrade build pyinstaller
+bash packaging/build_release_macos.sh
+```
+
+To build the architecture-neutral source tarball anywhere:
+
+```bash
+python packaging/build_release_macos_source.py
+```
+
+The scripts run the tests, build the wheel and source archive, and write
+everything to `release/`.
 
 ---
 
@@ -557,7 +602,7 @@ Set `NO_COLOR=1` to disable ANSI colours.
 ```
 $ python -m voltz
 
-Voltz 1.2.1 - a small language with a spark
+Voltz 1.2.2 - a small language with a spark
 Type :help for commands, Ctrl+D (Ctrl+Z on Windows) to exit.
 
 >>> let xs = [1, 2, 3];
@@ -910,4 +955,4 @@ provides syntax highlighting, bracket matching and comment toggling for
 
 ---
 
-Voltz 1.2.1 — built from scratch, one token at a time.
+Voltz 1.2.2 — built from scratch, one token at a time.

@@ -16,7 +16,18 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Push-Location $root
 
 try {
-    $version = (& python -c "import voltz; print(voltz.__version__)").Trim()
+    $python = "python"
+    $candidate = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $candidate -or $candidate.Source -like "*WindowsApps*") {
+        if (Get-Command py -ErrorAction SilentlyContinue) {
+            $python = (& py -c "import sys; print(sys.executable)").Trim()
+        }
+    }
+    if (-not (Test-Path $python) -and -not (Get-Command $python -ErrorAction SilentlyContinue)) {
+        throw "Python 3.10+ was not found. Install it or put python.exe on PATH."
+    }
+
+    $version = (& $python -c "import voltz; print(voltz.__version__)").Trim()
     if (-not $version) {
         throw "Could not read the Voltz version."
     }
@@ -24,7 +35,7 @@ try {
 
     if (-not $SkipTests) {
         Write-Host "Running tests..." -ForegroundColor DarkGray
-        & python -m unittest discover -s tests
+        & $python -m unittest discover -s tests
         if ($LASTEXITCODE -ne 0) {
             throw "Tests failed; release not built."
         }
@@ -34,13 +45,13 @@ try {
     New-Item -ItemType Directory -Force dist, release | Out-Null
 
     Write-Host "Building wheel and source archive..." -ForegroundColor DarkGray
-    & python -m build --no-isolation --outdir dist
+    & $python -m build --no-isolation --outdir dist
     if ($LASTEXITCODE -ne 0) {
         throw "python -m build failed."
     }
 
     Write-Host "Building standalone voltz.exe..." -ForegroundColor DarkGray
-    & python -m PyInstaller `
+    & $python -m PyInstaller `
         --noconfirm `
         --clean `
         --onefile `

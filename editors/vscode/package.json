@@ -2,7 +2,7 @@
   "name": "voltz-language",
   "displayName": "Voltz",
   "description": "Syntax highlighting, bracket matching and comments for the Voltz programming language.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "publisher": "voltz-lang",
   "engines": {
     "vscode": "^1.75.0"
